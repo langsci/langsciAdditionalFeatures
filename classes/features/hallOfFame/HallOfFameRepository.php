@@ -160,7 +160,9 @@ class HallOfFameRepository
 
             $count = $numberOfAchievements[$userId] ?? 0;
             $rankPercentile = round($rankPercentiles[$count] ?? 0, 1);
-            $nameLength = strlen((string) $user->getGivenName('en_US') . ' ' . (string) $user->getFamilyName('en_US'));
+            $fullName = $this->getUserFullName($user, $contextId);
+            $lastName = $this->getUserFamilyName($user, $contextId);
+            $nameLength = strlen($fullName);
             $maxNameLength = min(max($maxNameLength, $nameLength), 17);
 
             $medal = 'bronze';
@@ -171,7 +173,7 @@ class HallOfFameRepository
             }
 
             if (!isset($medalCount[$userId])) {
-                $medalCount[$userId] = $this->initializeMedalCount($userId, $user);
+                $medalCount[$userId] = $this->initializeMedalCount($userId, $user, $contextId);
             }
 
             $entry =& $userData[$medal]['user'][$userId];
@@ -179,8 +181,8 @@ class HallOfFameRepository
                 $entry = [
                     'rankPercentile' => 100 - (int) round($rankPercentile, 0),
                     'userId' => $userId,
-                    'fullName' => trim((string) $user->getGivenName('en_US') . ' ' . (string) $user->getFamilyName('en_US')),
-                    'lastName' => (string) $user->getFamilyName('en_US'),
+                    'fullName' => $fullName,
+                    'lastName' => $lastName,
                     'numberOfSubmissions' => 0,
                     'submissions' => [],
                 ];
@@ -230,14 +232,49 @@ class HallOfFameRepository
         ];
     }
 
-    private function initializeMedalCount(int $userId, $user): array
+    private function initializeMedalCount(int $userId, $user, int $contextId): array
     {
-        $count = ['name' => trim((string) $user->getGivenName('en_US') . ' ' . (string) $user->getFamilyName('en_US')), 'type' => []];
+        $count = ['name' => $this->getUserFullName($user, $contextId), 'type' => []];
         foreach ($this->prizes as $prize) {
             $count['numberOf' . $prize] = 0;
             $count['type'][$prize] = [];
         }
         return $count;
+    }
+
+    private function getUserFullName($user, int $contextId): string
+    {
+        $locale = $this->getContextLocale($contextId);
+        $fullName = $user->getFullName(false, false, $locale);
+        if ($fullName !== '') {
+            return $fullName;
+        }
+        $names = $user->getFullNames(false, false);
+        return trim((string) ($names[$locale] ?? reset($names) ?: ''));
+    }
+
+    private function getUserFamilyName($user, int $contextId): string
+    {
+        $locale = $this->getContextLocale($contextId);
+        $familyName = $user->getFamilyName($locale);
+        if (is_array($familyName)) {
+            $familyName = $familyName[$locale] ?? reset($familyName);
+        }
+        if (!$familyName) {
+            $familyNames = $user->getFamilyName(null);
+            if (is_array($familyNames)) {
+                $familyName = $familyNames[$locale] ?? reset($familyNames);
+            } else {
+                $familyName = $familyNames;
+            }
+        }
+        return trim((string) $familyName);
+    }
+
+    private function getContextLocale(int $contextId): string
+    {
+        $context = app()->get('context')->get($contextId);
+        return $context ? $context->getPrimaryLocale() : 'en_US';
     }
 
     private function parsePercentileRanks(string $value): array
@@ -287,7 +324,8 @@ class HallOfFameRepository
             if (!$submission) {
                 continue;
             }
-            $seriesId = method_exists($submission, 'getSeriesId') ? $submission->getSeriesId() : $submission->getData('sectionId');
+            $publication = $submission->getCurrentPublication();
+            $seriesId = $publication ? $publication->getData('seriesId') : null;
             if ($seriesId) {
                 $seriesByUser[$achievement['user_id']][$seriesId] = true;
             }
@@ -365,13 +403,20 @@ class HallOfFameRepository
 
     private function getBibliography(int $submissionId, int $contextId): string
     {
-        $publicationId = DB::table('publications')->where('submission_id', $submissionId)->orderBy('publication_id')->value('publication_id');
+        $publicationId = DB::table('publications')
+            ->where('submission_id', $submissionId)
+            ->orderByDesc('version')
+            ->value('publication_id');
         if (!$publicationId) {
             return 'error';
         }
 
         $submission = Repo::submission()->get($submissionId);
         if (!$submission) {
+            return 'error';
+        }
+        $publication = Repo::publication()->get($publicationId);
+        if (!$publication) {
             return 'error';
         }
 
@@ -395,14 +440,15 @@ class HallOfFameRepository
             $seriesPosition = $position;
         }
 
-        $editedVolume = method_exists($submission, 'getWorkType') && $submission->getWorkType() === 2;
-        $authors = method_exists($submission, 'getAuthors') ? $submission->getAuthors() : [];
+        $editedVolume = $submission->getData('workType') === Submission::WORK_TYPE_EDITED_VOLUME;
+        $authors = Repo::author()->getCollector()->filterByPublicationIds([$publicationId])->getMany();
         $volumeEditorGroupId = $this->getUserGroupIdByName('Volume Editor', $contextId);
         $authorGroupId = $this->getUserGroupIdByName('Author', $contextId);
         $authorsInBiblio = [];
         foreach ($authors as $author) {
+            $authorIsEditor = method_exists($author, 'getIsVolumeEditor') && $author->getIsVolumeEditor();
             $authorGroup = method_exists($author, 'getUserGroupId') ? $author->getUserGroupId() : null;
-            if ($editedVolume && $authorGroup === $volumeEditorGroupId) {
+            if ($editedVolume && ($authorIsEditor || $authorGroup === $volumeEditorGroupId)) {
                 $authorsInBiblio[] = $author;
             } elseif (!$editedVolume && $authorGroupId) {
                 $authorsInBiblio[] = $author;
@@ -412,13 +458,14 @@ class HallOfFameRepository
         $authorString = '';
         $count = count($authorsInBiblio);
         foreach ($authorsInBiblio as $index => $author) {
-            $family = $author->getFamilyName('en_US') ?: $author->getFamilyName(null);
-            $given = $author->getGivenName('en_US') ?: $author->getGivenName(null);
+            $locale = $publication->getData('locale') ?: $submission->getData('locale');
+            $family = $author->getFamilyName($locale) ?: $author->getFamilyName(null);
+            $given = $author->getGivenName($locale) ?: $author->getGivenName(null);
             if (is_array($family)) {
-                $family = $family['en_US'] ?? reset($family);
+                $family = $family[$locale] ?? reset($family);
             }
             if (is_array($given)) {
-                $given = $given['en_US'] ?? reset($given);
+                $given = $given[$locale] ?? reset($given);
             }
             if ($index === 0) {
                 $authorString .= $family . ', ' . $given;
@@ -436,7 +483,7 @@ class HallOfFameRepository
             $authorString = 'N.N. ';
         }
 
-        $title = method_exists($submission, 'getLocalizedFullTitle') ? $submission->getLocalizedFullTitle() : null;
+        $title = $publication->getLocalizedFullTitle();
         if (!$title) {
             $title = 'Title unknown';
         }
