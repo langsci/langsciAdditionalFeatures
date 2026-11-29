@@ -25,8 +25,10 @@ use Illuminate\Support\Facades\DB;
 use PKP\core\PKPApplication;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
+use PKP\plugins\interfaces\HasTaskScheduler;
+use PKP\scheduledTask\PKPScheduler;
 
-class LangsciAdditionalFeaturesPlugin extends GenericPlugin
+class LangsciAdditionalFeaturesPlugin extends GenericPlugin implements HasTaskScheduler
 {
     public const SETTING_ENABLED_FEATURES = 'langsciEnabledFeatures';
 
@@ -54,6 +56,7 @@ class LangsciAdditionalFeaturesPlugin extends GenericPlugin
         Hook::add('Schema::get::context', $this->addSettingsToContextSchema(...));
         Hook::add('Schema::get::publication', DefaultPublicationFormatsFeature::addToPublicationSchema(...));
         Hook::add('Template::Settings::workflow::submission', $this->addSettingsTab(...));
+        Hook::add('Context::edit', $this->reconcileEnabledFeatures(...));
 
         foreach (FeatureRegistry::getFeatureClasses() as $featureClass) {
             $feature = new $featureClass($this);
@@ -80,6 +83,14 @@ class LangsciAdditionalFeaturesPlugin extends GenericPlugin
      * setting is part of the context schema, so getData() can't be trusted here.
      * Read the setting directly.
      */
+    public function registerSchedules(PKPScheduler $scheduler): void
+    {
+        foreach (FeatureRegistry::getFeatureClasses() as $featureClass) {
+            $feature = new $featureClass($this);
+            $feature->registerSchedules($scheduler);
+        }
+    }
+
     public function getEnabledFeatureIds($context): array
     {
         $value = DB::table('press_settings')
@@ -107,6 +118,55 @@ class LangsciAdditionalFeaturesPlugin extends GenericPlugin
             'validation' => ['nullable'],
             'items' => (object) ['type' => 'string'],
         ];
+        foreach (FeatureRegistry::getFeatureClasses() as $featureClass) {
+            $feature = new $featureClass($this);
+            $feature->addEnableContextSchemaProperty($schema);
+            $feature->addContextSchemaProperties($schema);
+        }
+        return Hook::CONTINUE;
+    }
+
+    public function reconcileEnabledFeatures(string $hookName, array $args): bool
+    {
+        $newContext = &$args[0];
+        $oldContext = $args[1];
+        $params = &$args[2];
+
+        $enabled = $this->getEnabledFeatureIds($oldContext);
+
+        foreach (FeatureRegistry::getFeatureClasses() as $featureClass) {
+            $feature = new $featureClass($this);
+            $fieldName = $feature->getEnableFieldName();
+            if (!array_key_exists($fieldName, $params)) {
+                continue;
+            }
+
+            $enableValue = $params[$fieldName];
+            if (is_array($enableValue)) {
+                $enabledNow = in_array(true, $enableValue, true)
+                    || in_array('true', $enableValue, true)
+                    || in_array(1, $enableValue, false);
+            } else {
+                $enabledNow = filter_var($enableValue, FILTER_VALIDATE_BOOLEAN);
+            }
+            if ($enabledNow) {
+                if (!in_array($feature->getId(), $enabled, true)) {
+                    $enabled[] = $feature->getId();
+                }
+            } else {
+                $enabled = array_values(array_filter(
+                    $enabled,
+                    fn (string $featureId): bool => $featureId !== $feature->getId()
+                ));
+            }
+
+            unset($params[$fieldName]);
+            $newContext->setData($fieldName, $enabledNow);
+        }
+
+        $params[self::SETTING_ENABLED_FEATURES] = $enabled;
+        $newContext->setData(self::SETTING_ENABLED_FEATURES, $enabled);
+
         return Hook::CONTINUE;
     }
 

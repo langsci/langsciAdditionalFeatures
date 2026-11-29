@@ -164,3 +164,57 @@ msgstr "Pre-fills the label of new remote chapter galleys."
 
 msgid "plugins.generic.langsciAdditionalFeatures.remoteChapters.numbering.description"
 msgstr "Chapter number = offset + position of the chapter among all chapters, skipping chapters marked \"Do not count this chapter\". When the publication is published, the numbers are written permanently into the labels of remote chapter links whose label contains the default chapter label and no digit. After that, they are no longer recalculated and need to be edited manually."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settingsLabel"
+msgstr "Hall of Fame: displays contributed published volumes for consenting Proofreaders and Typesetters."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.title"
+msgstr "Hall of Fame"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.intro"
+msgstr "The following community members have participated in published volumes."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.consentLabel"
+msgstr "I agree that my name is displayed in the Hall of Fame"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.pending"
+msgstr "The Hall of Fame is being prepared. It will appear after the background snapshot has finished."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.medalCount"
+msgstr "Medal Count"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.startCounting"
+msgstr "Start counting date (YYYYMMDD)"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.percentileRanks"
+msgstr "Gold and silver percentile ranks, separated by a comma"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.recentDate"
+msgstr "Number of months for the recency award"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.minNumberOfSeries"
+msgstr "Minimum number of series for the series award"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.scheduledTask"
+msgstr "Rebuild the Hall of Fame snapshots"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.groupLabel"
+msgstr "Hall of Fame settings"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.groupDescription"
+msgstr "Configure Hall of Fame counts and awards for this press."
+
+msgid "plugins.generic.langsciAdditionalFeatures.defaultPublicationFormats.name"
+msgstr "Default Publication Formats"
+
+msgid "plugins.generic.langsciAdditionalFeatures.reviews.name"
+msgstr "Reviews"
+
+msgid "plugins.generic.langsciAdditionalFeatures.pubState.name"
+msgstr "Publication State"
+
+msgid "plugins.generic.langsciAdditionalFeatures.remoteChapters.name"
+msgstr "Remote Chapters"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.name"
+msgstr "Hall of Fame"

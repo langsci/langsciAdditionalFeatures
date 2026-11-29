@@ -98,7 +98,21 @@ Suggested theme CSS for the labels:
         font-size: 66%;
     }
 
-### remoteChapters
+### hallOfFame
+
+Adds a cache-backed Hall of Fame for consenting users assigned to the
+`Proofreader` and `Typesetter` user groups in the current press. It preserves the
+legacy achievement, publication-status, percentile, recency, series, and medal
+count behavior. Individual profile links are not added.
+
+The snapshot is rebuilt by a queued `HallOfFameSnapshotJob` and a daily
+`HallOfFameScheduledTask`. The public `/halloffame` page reads only the cached
+snapshot. The cache entry is context-specific and is replaced only after a
+successful rebuild. No plugin-owned database table is used.
+
+If no snapshot exists, the page dispatches a rebuild and shows a preparation
+message. Legacy setting names are retained for the start date, percentile ranks,
+recency period, minimum series count, and profile consent.
 
 Adds remote galley URLs and labels to chapter definitions, with a configurable
 chapter number offset and optional exclusion from numbering. Chapter numbers

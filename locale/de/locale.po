@@ -164,3 +164,57 @@ msgstr "Füllt die Beschriftung neuer externer Kapitelgalerien vorab aus."
 
 msgid "plugins.generic.langsciAdditionalFeatures.remoteChapters.numbering.description"
 msgstr "Kapitelnummer = Versatz + Position des Kapitels innerhalb aller Kapitel; als „Dieses Kapitel nicht mitzählen“ markierte Kapitel werden übersprungen. Bei der Veröffentlichung werden Nummern dauerhaft in die Beschriftungen externer Kapitel-Links übernommen, deren Beschriftung die Standard-Kapitelbeschriftung und keine Ziffer enthält. Danach werden sie nicht mehr neu berechnet und müssen manuell bearbeitet werden."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settingsLabel"
+msgstr "Hall of Fame: zeigt veröffentlichte Bände mit zustimmenden Proofreadern und Typesettern."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.title"
+msgstr "Hall of Fame"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.intro"
+msgstr "Die folgenden Mitglieder der Community haben an veröffentlichten Bänden mitgewirkt."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.consentLabel"
+msgstr "Ich stimme zu, dass mein Name in der Hall of Fame angezeigt wird"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.pending"
+msgstr "Die Hall of Fame wird erstellt. Sie erscheint nach Abschluss des Hintergrund-Snapshots."
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.medalCount"
+msgstr "Medaillenzahl"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.startCounting"
+msgstr "Datum für den Start der Zählung (JJJJMMTT)"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.percentileRanks"
+msgstr "Gold- und Silber-Perzentilränge, durch Komma getrennt"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.recentDate"
+msgstr "Anzahl der Monate für die Aktualitäts-Auszeichnung"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.minNumberOfSeries"
+msgstr "Mindestanzahl der Reihen für die Reihen-Auszeichnung"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.scheduledTask"
+msgstr "Hall-of-Fame-Snapshots neu erstellen"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.groupLabel"
+msgstr "Hall-of-Fame-Einstellungen"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.groupDescription"
+msgstr "Konfigurieren Sie Zählung und Auszeichnungen der Hall of Fame für diese Druckerei."
+
+msgid "plugins.generic.langsciAdditionalFeatures.defaultPublicationFormats.name"
+msgstr "Standard-Publikationsformate"
+
+msgid "plugins.generic.langsciAdditionalFeatures.reviews.name"
+msgstr "Rezensionen"
+
+msgid "plugins.generic.langsciAdditionalFeatures.pubState.name"
+msgstr "Publikationsstatus"
+
+msgid "plugins.generic.langsciAdditionalFeatures.remoteChapters.name"
+msgstr "Remote-Kapitel"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.name"
+msgstr "Hall of Fame"

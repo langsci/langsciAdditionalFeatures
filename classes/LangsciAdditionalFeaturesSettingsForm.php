@@ -14,7 +14,6 @@
 namespace APP\plugins\generic\langsciAdditionalFeatures\classes;
 
 use APP\plugins\generic\langsciAdditionalFeatures\LangsciAdditionalFeaturesPlugin;
-use PKP\components\forms\FieldOptions;
 use PKP\components\forms\FormComponent;
 
 class LangsciAdditionalFeaturesSettingsForm extends FormComponent
@@ -29,22 +28,20 @@ class LangsciAdditionalFeaturesSettingsForm extends FormComponent
         $this->action = $action;
         $this->locales = $locales;
 
-        $options = [];
-        foreach (FeatureRegistry::getFeatureClasses() as $featureClass) {
-            $feature = new $featureClass($plugin);
-            $options[] = ['value' => $feature->getId(), 'label' => __($feature->getLabelKey())];
-        }
-
         $this->addGroup([
             'id' => 'langsciFeatures',
             'label' => __('plugins.generic.langsciAdditionalFeatures.settings.groupLabel'),
             'description' => __('plugins.generic.langsciAdditionalFeatures.settings.groupDescription'),
-        ])
-            ->addField(new FieldOptions(LangsciAdditionalFeaturesPlugin::SETTING_ENABLED_FEATURES, [
-                'label' => __('plugins.generic.langsciAdditionalFeatures.settings.enabledFeatures'),
-                'options' => $options,
-                'value' => $plugin->getEnabledFeatureIds($context),
-                'groupId' => 'langsciFeatures',
-            ]));
+        ]);
+
+        foreach (FeatureRegistry::getFeatureClasses() as $featureClass) {
+            $feature = new $featureClass($plugin);
+            $feature->addEnableField($this, $context);
+        }
+
+        foreach (FeatureRegistry::getFeatureClasses() as $featureClass) {
+            $feature = new $featureClass($plugin);
+            $feature->addSettingsFields($this, $context);
+        }
     }
 }
