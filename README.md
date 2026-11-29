@@ -6,6 +6,20 @@ Features are enabled per press under Settings -> Workflow -> Submission ->
 "Language Science Press Additional Features". Frontend display is left to a
 (child) theme.
 
+## Requirements
+
+- OMP 3.5
+- The queue and scheduled-task runner must be configured for jobs and
+  background Hall of Fame snapshot rebuilds
+- PHP SQLite and Node.js are required only to run the isolated test suites
+
+## Installation
+
+Install the plugin through OMP's plugin management page or deploy it under
+`plugins/generic/langsciAdditionalFeatures`. Enable the container plugin for the
+site or press, then enable individual features under **Settings -> Workflow ->
+Submission -> Language Science Press Additional Features**.
+
 ## Features
 
 ### defaultPublicationFormats
@@ -32,7 +46,9 @@ back and OMP logs the hook error; opening the grid again retries it.
 Run the isolated checks from the OMP root (requires PHP SQLite and the
 installed OMP dependencies):
 
-    php plugins/generic/langsciAdditionalFeatures/tests/defaultPublicationFormats.php
+```bash
+php plugins/generic/langsciAdditionalFeatures/tests/defaultPublicationFormats.php
+```
 
 These checks do not replace authenticated workflow and concurrent-request
 tests on the target database.
@@ -76,9 +92,11 @@ To run the isolated migration, CRUD, workflow and theme integration checks
 (requires Node.js, PHP SQLite and the installed OMP dependencies), from the
 OMP root run:
 
-    php plugins/generic/langsciAdditionalFeatures/tests/reviewsBackend.php
-    node plugins/generic/langsciAdditionalFeatures/tests/reviewsWorkflow.cjs
-    php plugins/generic/langsciAdditionalFeatures/tests/reviews.php
+```bash
+php plugins/generic/langsciAdditionalFeatures/tests/reviewsBackend.php
+node plugins/generic/langsciAdditionalFeatures/tests/reviewsWorkflow.cjs
+php plugins/generic/langsciAdditionalFeatures/tests/reviews.php
+```
 
 These checks do not replace authenticated browser tests of the editor and its
 authorization against the target installation.
@@ -113,6 +131,8 @@ successful rebuild. No plugin-owned database table is used.
 If no snapshot exists, the page dispatches a rebuild and shows a preparation
 message. Legacy setting names are retained for the start date, percentile ranks,
 recency period, minimum series count, and profile consent.
+
+### remoteChapters
 
 Adds remote galley URLs and labels to chapter definitions, with a configurable
 chapter number offset and optional exclusion from numbering. Chapter numbers
