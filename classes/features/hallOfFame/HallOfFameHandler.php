@@ -29,8 +29,6 @@ class HallOfFameHandler extends Handler
             $snapshot = [
                 'generatedAt' => null,
                 'proofreader' => ['userGroupName' => 'Proofreader', 'userData' => [], 'maxNameLength' => 0, 'maxAchievements' => 0],
-                'typesetter' => ['userGroupName' => 'Typesetter', 'userData' => [], 'maxNameLength' => 0, 'maxAchievements' => 0],
-                'medalCount' => [],
                 'maxNameLength' => 0,
                 'settings' => [],
             ];
@@ -38,10 +36,10 @@ class HallOfFameHandler extends Handler
 
         $templateMgr = TemplateManager::getManager($request);
         $this->setupTemplate($request);
+        $assetsUrl = $request->getBaseUrl() . '/' . $this->plugin->getPluginPath();
+        $templateMgr->addStyleSheet('langsciHallOfFame', $assetsUrl . '/styles/hallOfFame.css', ['contexts' => ['frontend']]);
         $templateMgr->assign('pageTitle', 'plugins.generic.langsciAdditionalFeatures.hallOfFame.title');
         $templateMgr->assign('proofreader', $snapshot['proofreader']);
-        $templateMgr->assign('typesetter', $snapshot['typesetter']);
-        $templateMgr->assign('medalCount', $snapshot['medalCount']);
         $templateMgr->assign('maxNameLength', $snapshot['maxNameLength']);
         $templateMgr->assign('generatedAt', $snapshot['generatedAt']);
         $templateMgr->assign('snapshotPending', empty($snapshot['generatedAt']));

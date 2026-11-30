@@ -8,49 +8,17 @@ use Illuminate\Support\Facades\DB;
 
 class HallOfFameRepository
 {
-    private array $prizes = ['gold', 'silver', 'bronze', 'series', 'recent'];
-
     public function buildSnapshot(int $contextId): array
     {
         $settings = $this->getSettings($contextId);
         $proofreader = $this->getDataForUserGroup('Proofreader', $contextId, $settings);
-        $typesetter = $this->getDataForUserGroup('Typesetter', $contextId, $settings);
 
-        $proofreader ??= ['userGroupName' => 'Proofreader', 'userData' => [], 'medalCount' => [], 'maxNameLength' => 0, 'maxAchievements' => 0];
-        $typesetter ??= ['userGroupName' => 'Typesetter', 'userData' => [], 'medalCount' => [], 'maxNameLength' => 0, 'maxAchievements' => 0];
-
-        $medalCount = $proofreader['medalCount'] ?? [];
-        foreach (($typesetter['medalCount'] ?? []) as $userId => $data) {
-            if (!isset($medalCount[$userId])) {
-                $medalCount[$userId] = $data;
-            } else {
-                foreach ($this->prizes as $prize) {
-                    $medalCount[$userId]['numberOf' . $prize] += $data['numberOf' . $prize];
-                    if (isset($data['type'][$prize])) {
-                        foreach ($data['type'][$prize] as $key => $value) {
-                            $medalCount[$userId]['type'][$prize][$key] = $value;
-                        }
-                    }
-                }
-            }
-        }
-        $this->rankMedalCount($medalCount);
-
-        uasort($medalCount, function (array $a, array $b): int {
-            foreach (['numberOfgold', 'numberOfsilver', 'numberOfbronze', 'numberOfseries', 'numberOfrecent'] as $field) {
-                if ($a[$field] !== $b[$field]) {
-                    return $b[$field] <=> $a[$field];
-                }
-            }
-            return 0;
-        });
+        $proofreader ??= ['userGroupName' => 'Proofreader', 'userData' => [], 'maxNameLength' => 0, 'maxAchievements' => 0];
 
         return [
             'generatedAt' => date('c'),
             'proofreader' => $proofreader,
-            'typesetter' => $typesetter,
-            'medalCount' => $medalCount,
-            'maxNameLength' => max($proofreader['maxNameLength'] ?? 0, $typesetter['maxNameLength'] ?? 0),
+            'maxNameLength' => $proofreader['maxNameLength'] ?? 0,
             'settings' => $settings,
         ];
     }
@@ -62,7 +30,6 @@ class HallOfFameRepository
             'langsci_hallOfFame_recentDate',
             'langsci_hallOfFame_percentileRanks',
             'langsci_hallOfFame_minNumberOfSeries',
-            'langsci_hallOfFame_medalCount',
         ];
         $settings = [];
         $rows = DB::table('press_settings')
@@ -120,6 +87,7 @@ class HallOfFameRepository
 
         $rankPercentiles = $this->getRankPercentiles($achievements);
         $numberOfAchievements = $this->getNumberOfAchievements($achievements);
+        $numberOfUsers = count($numberOfAchievements);
         $percentileRanks = $this->parsePercentileRanks($settings['langsci_hallOfFame_percentileRanks'] ?? '');
 
         $maxSeriesResults = ['maxSeries' => 0, 'maxSeriesUsers' => []];
@@ -144,7 +112,6 @@ class HallOfFameRepository
         }
 
         $userData = ['gold' => ['user' => []], 'silver' => ['user' => []], 'bronze' => ['user' => []]];
-        $medalCount = [];
         $maxNameLength = 0;
         $seenAchievements = [];
 
@@ -160,6 +127,7 @@ class HallOfFameRepository
 
             $count = $numberOfAchievements[$userId] ?? 0;
             $rankPercentile = round($rankPercentiles[$count] ?? 0, 1);
+            $displayPercentile = $this->getDisplayPercentile($rankPercentile, $numberOfUsers);
             $fullName = $this->getUserFullName($user, $contextId);
             $lastName = $this->getUserFamilyName($user, $contextId);
             $nameLength = strlen($fullName);
@@ -172,14 +140,10 @@ class HallOfFameRepository
                 $medal = 'silver';
             }
 
-            if (!isset($medalCount[$userId])) {
-                $medalCount[$userId] = $this->initializeMedalCount($userId, $user, $contextId);
-            }
-
             $entry =& $userData[$medal]['user'][$userId];
             if (!isset($entry)) {
                 $entry = [
-                    'rankPercentile' => 100 - (int) round($rankPercentile, 0),
+                    'rankPercentile' => $displayPercentile,
                     'userId' => $userId,
                     'fullName' => $fullName,
                     'lastName' => $lastName,
@@ -196,13 +160,6 @@ class HallOfFameRepository
             $entry['maxSeriesUser'] = in_array($userId, $maxSeriesResults['maxSeriesUsers'], true);
             $entry['recentMaxAchievementUser'] = in_array($userId, $recentUsers, true);
         }
-
-        foreach ($medalCount as $userId => &$count) {
-            foreach ($this->prizes as $prize) {
-                $count['numberOf' . $prize] = !empty($count['type'][$prize][$roleName]) ? 1 : 0;
-            }
-        }
-        unset($count);
 
         foreach (['gold', 'silver', 'bronze'] as $medal) {
             if (!empty($userData[$medal]['user'])) {
@@ -222,7 +179,6 @@ class HallOfFameRepository
         return [
             'userGroupName' => $roleName,
             'userData' => $userData,
-            'medalCount' => $medalCount,
             'maxNameLength' => $maxNameLength,
             'maxAchievements' => empty($numberOfAchievements) ? 0 : max($numberOfAchievements),
             'maxSeries' => $maxSeriesResults['maxSeries'],
@@ -230,16 +186,6 @@ class HallOfFameRepository
             'maxRecentAchievements' => $maxRecentAchievements,
             'maxRecentAchievementUsers' => $recentUsers,
         ];
-    }
-
-    private function initializeMedalCount(int $userId, $user, int $contextId): array
-    {
-        $count = ['name' => $this->getUserFullName($user, $contextId), 'type' => []];
-        foreach ($this->prizes as $prize) {
-            $count['numberOf' . $prize] = 0;
-            $count['type'][$prize] = [];
-        }
-        return $count;
     }
 
     private function getUserFullName($user, int $contextId): string
@@ -363,42 +309,12 @@ class HallOfFameRepository
         return $result;
     }
 
-    private function rankMedalCount(array &$medalCount): void
+    private function getDisplayPercentile(float $rankPercentile, int $numberOfUsers): int
     {
-        $rank = 0;
-        $rankSave = 0;
-        $previous = null;
-        $keys = array_keys($medalCount);
-        foreach ($keys as $index => $userId) {
-            $current = [
-                $medalCount[$userId]['numberOfgold'],
-                $medalCount[$userId]['numberOfsilver'],
-                $medalCount[$userId]['numberOfbronze'],
-                $medalCount[$userId]['numberOfseries'],
-                $medalCount[$userId]['numberOfrecent'],
-            ];
-            $better = $index === 0;
-            if ($previous !== null) {
-                for ($i = 0; $i < count($previous); $i++) {
-                    if ($previous[$i] > $current[$i]) {
-                        $better = true;
-                        $rank += $rankSave;
-                        $rankSave = 0;
-                        break;
-                    }
-                    if ($previous[$i] !== $current[$i]) {
-                        break;
-                    }
-                }
-            }
-            if ($better) {
-                $rank++;
-            } else {
-                $rankSave++;
-            }
-            $medalCount[$userId]['rank'] = $rank;
-            $previous = $current;
+        if ($numberOfUsers <= 1) {
+            return 100;
         }
+        return (int) round((100 - $rankPercentile) * $numberOfUsers / ($numberOfUsers - 1));
     }
 
     private function getBibliography(int $submissionId, int $contextId): string

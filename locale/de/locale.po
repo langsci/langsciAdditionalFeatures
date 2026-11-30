@@ -166,7 +166,7 @@ msgid "plugins.generic.langsciAdditionalFeatures.remoteChapters.numbering.descri
 msgstr "Kapitelnummer = Versatz + Position des Kapitels innerhalb aller Kapitel; als „Dieses Kapitel nicht mitzählen“ markierte Kapitel werden übersprungen. Bei der Veröffentlichung werden Nummern dauerhaft in die Beschriftungen externer Kapitel-Links übernommen, deren Beschriftung die Standard-Kapitelbeschriftung und keine Ziffer enthält. Danach werden sie nicht mehr neu berechnet und müssen manuell bearbeitet werden."
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settingsLabel"
-msgstr "Hall of Fame: zeigt veröffentlichte Bände mit zustimmenden Proofreadern und Typesettern."
+msgstr "Hall of Fame: zeigt veröffentlichte Bände mit zustimmenden Proofreadern."
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.title"
 msgstr "Hall of Fame"
@@ -180,8 +180,11 @@ msgstr "Ich stimme zu, dass mein Name in der Hall of Fame angezeigt wird"
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.pending"
 msgstr "Die Hall of Fame wird erstellt. Sie erscheint nach Abschluss des Hintergrund-Snapshots."
 
-msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.medalCount"
-msgstr "Medaillenzahl"
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPublications"
+msgstr "Veröffentlichte Bände"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPercentile"
+msgstr "Perzentil"
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.startCounting"
 msgstr "Datum für den Start der Zählung (JJJJMMTT)"

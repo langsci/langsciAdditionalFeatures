@@ -166,7 +166,7 @@ msgid "plugins.generic.langsciAdditionalFeatures.remoteChapters.numbering.descri
 msgstr "Chapter number = offset + position of the chapter among all chapters, skipping chapters marked \"Do not count this chapter\". When the publication is published, the numbers are written permanently into the labels of remote chapter links whose label contains the default chapter label and no digit. After that, they are no longer recalculated and need to be edited manually."
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settingsLabel"
-msgstr "Hall of Fame: displays contributed published volumes for consenting Proofreaders and Typesetters."
+msgstr "Hall of Fame: displays contributed published volumes for consenting Proofreaders."
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.title"
 msgstr "Hall of Fame"
@@ -180,8 +180,11 @@ msgstr "I agree that my name is displayed in the Hall of Fame"
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.pending"
 msgstr "The Hall of Fame is being prepared. It will appear after the background snapshot has finished."
 
-msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.medalCount"
-msgstr "Medal Count"
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPublications"
+msgstr "Published volumes"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPercentile"
+msgstr "Percentile"
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.startCounting"
 msgstr "Start counting date (YYYYMMDD)"

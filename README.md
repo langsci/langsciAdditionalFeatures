@@ -119,9 +119,9 @@ Suggested theme CSS for the labels:
 ### hallOfFame
 
 Adds a cache-backed Hall of Fame for consenting users assigned to the
-`Proofreader` and `Typesetter` user groups in the current press. It preserves the
-legacy achievement, publication-status, percentile, recency, series, and medal
-count behavior. Individual profile links are not added.
+`Proofreader` user group in the current press. It preserves the achievement,
+publication-status, percentile, recency, and series behavior. Individual
+profile links are not added.
 
 The snapshot is rebuilt by a queued `HallOfFameSnapshotJob` and a daily
 `HallOfFameScheduledTask`. The public `/halloffame` page reads only the cached

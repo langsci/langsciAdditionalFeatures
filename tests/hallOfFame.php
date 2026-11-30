@@ -1,6 +1,6 @@
 <?php
 
-// Integration-level unit checks for Hall of Fame legacy-equivalent algorithms.
+// Integration-level unit checks for Hall of Fame algorithms.
 // Run from the OMP root: php plugins/generic/langsciAdditionalFeatures/tests/hallOfFame.php
 
 $root = dirname(__DIR__, 4);
@@ -37,6 +37,12 @@ $ranks = $rankMethod->invoke($repository, [
 check(abs($ranks[2] - 33.33333333333333) < 0.0001, 'Legacy mean rank for the first achievement-count group must be preserved');
 check(abs($ranks[1] - 83.33333333333333) < 0.0001, 'Legacy mean rank for tied achievement-count groups must be preserved');
 
+$displayPercentileMethod = new ReflectionMethod(HallOfFameRepository::class, 'getDisplayPercentile');
+$displayPercentileMethod->setAccessible(true);
+check($displayPercentileMethod->invoke($repository, 33.33333333333333, 3) === 100, 'Top rank must display at the 100th percentile');
+check($displayPercentileMethod->invoke($repository, 100, 3) === 0, 'Bottom rank must display at the 0th percentile');
+check($displayPercentileMethod->invoke($repository, 100, 1) === 100, 'A sole proofreader must display at the 100th percentile');
+
 $removeMethod = new ReflectionMethod(HallOfFameRepository::class, 'removeSubmissionsBeforeDate');
 $removeMethod->setAccessible(true);
 $filtered = $removeMethod->invoke($repository, [
@@ -44,14 +50,5 @@ $filtered = $removeMethod->invoke($repository, [
     ['user_id' => 1, 'submission_id' => 11],
 ], [10 => '2024-01-01', 11 => '2023-12-31'], '20240101');
 check(count($filtered) === 1 && $filtered[0]['submission_id'] === 10, 'Start-date filtering must retain only eligible publication dates');
-
-$medalCountMethod = new ReflectionMethod(HallOfFameRepository::class, 'rankMedalCount');
-$medalCountMethod->setAccessible(true);
-$medalCount = [
-    1 => ['numberOfgold' => 0, 'numberOfsilver' => 0, 'numberOfbronze' => 0, 'numberOfseries' => 0, 'numberOfrecent' => 0],
-    2 => ['numberOfgold' => 0, 'numberOfsilver' => 0, 'numberOfbronze' => 0, 'numberOfseries' => 0, 'numberOfrecent' => 0],
-];
-$medalCountMethod->invokeArgs($repository, [&$medalCount]);
-check($medalCount[1]['rank'] === 1 && $medalCount[2]['rank'] === 1, 'Legacy medal-count ties must retain the legacy rank behavior');
 
 echo "Hall of Fame isolated checks passed\n";

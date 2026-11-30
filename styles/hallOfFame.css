@@ -1,0 +1,111 @@
+.page_hallofame .hallofame_medal {
+	margin: 1.75rem 0 0;
+	padding: 0.45rem 0;
+	border-bottom: 2px solid #d5dfe3;
+	font-size: 1.15rem;
+}
+
+.page_hallofame .hallofame_medal_gold {
+	border-color: #b38a24;
+}
+
+.page_hallofame .hallofame_medal_silver {
+	border-color: #87949a;
+}
+
+.page_hallofame .hallofame_medal_bronze {
+	border-color: #a96d4d;
+}
+
+.page_hallofame .hallofame_list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.page_hallofame .hallofame_contributor {
+	border-bottom: 1px solid #dfe5e7;
+}
+
+.page_hallofame .hallofame_contributor summary {
+	display: grid;
+	grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.85rem 0.25rem;
+	list-style: none;
+	cursor: pointer;
+}
+
+.page_hallofame .hallofame_contributor summary::-webkit-details-marker {
+	display: none;
+}
+
+.page_hallofame .hallofame_contributor summary:focus-visible {
+	outline: 2px solid #006798;
+	outline-offset: 2px;
+}
+
+.page_hallofame .hallofame_toggle {
+	color: #006798;
+	font-size: 0.75rem;
+	transition: transform 160ms ease;
+}
+
+.page_hallofame .hallofame_contributor details[open] .hallofame_toggle {
+	transform: rotate(90deg);
+}
+
+.page_hallofame .hallofame_name {
+	min-width: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.page_hallofame .hallofame_metrics {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	color: #34454e;
+	font-size: 0.92rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.page_hallofame .hallofame_metric {
+	display: inline-flex;
+	min-width: 3rem;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.4rem;
+	white-space: nowrap;
+}
+
+.page_hallofame .hallofame_metric .fa {
+	width: 1em;
+	color: #006798;
+	text-align: center;
+}
+
+.page_hallofame .hallofame_publications {
+	margin: 0;
+	padding: 0 0 1rem 2.2rem;
+}
+
+@media (max-width: 520px) {
+	.page_hallofame .hallofame_contributor summary {
+		grid-template-columns: 1rem minmax(0, 1fr) auto;
+		gap: 0.4rem;
+		padding-right: 0;
+		padding-left: 0;
+	}
+
+	.page_hallofame .hallofame_metrics {
+		gap: 0.65rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.page_hallofame .hallofame_toggle {
+		transition: none;
+	}
+}
