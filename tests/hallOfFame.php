@@ -43,6 +43,19 @@ check($displayPercentileMethod->invoke($repository, 33.33333333333333, 3) === 10
 check($displayPercentileMethod->invoke($repository, 100, 3) === 0, 'Bottom rank must display at the 0th percentile');
 check($displayPercentileMethod->invoke($repository, 100, 1) === 100, 'A sole proofreader must display at the 100th percentile');
 
+$maxAchievementMethod = new ReflectionMethod(HallOfFameRepository::class, 'getMaxAchievementUsers');
+$maxAchievementMethod->setAccessible(true);
+$maxAchievements = $maxAchievementMethod->invoke($repository, [
+    ['user_id' => 1, 'submission_id' => 10],
+    ['user_id' => 1, 'submission_id' => 11],
+    ['user_id' => 2, 'submission_id' => 12],
+    ['user_id' => 3, 'submission_id' => 13],
+    ['user_id' => 3, 'submission_id' => 14],
+]);
+check($maxAchievements['maxAchievements'] === 2, 'The highest achievement count must be returned');
+check($maxAchievements['maxAchievementUsers'] === [1, 3], 'All users tied for the highest achievement count must be returned');
+check($maxAchievementMethod->invoke($repository, []) === ['maxAchievements' => 0, 'maxAchievementUsers' => []], 'No recent achievements must produce no star recipients');
+
 $removeMethod = new ReflectionMethod(HallOfFameRepository::class, 'removeSubmissionsBeforeDate');
 $removeMethod->setAccessible(true);
 $filtered = $removeMethod->invoke($repository, [

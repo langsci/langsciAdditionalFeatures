@@ -159,6 +159,7 @@ class HallOfFameRepository
 
             $entry['maxSeriesUser'] = in_array($userId, $maxSeriesResults['maxSeriesUsers'], true);
             $entry['recentMaxAchievementUser'] = in_array($userId, $recentUsers, true);
+            $entry['mostActiveRecentPeriod'] = in_array($userId, $recentUsers, true);
         }
 
         foreach (['gold', 'silver', 'bronze'] as $medal) {

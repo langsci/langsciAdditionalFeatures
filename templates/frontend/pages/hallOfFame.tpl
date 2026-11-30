@@ -21,7 +21,14 @@
 						<details>
 							<summary>
 								<span class="hallofame_toggle fa fa-chevron-right" aria-hidden="true"></span>
-								<span class="hallofame_name">{$user.fullName|escape}</span>
+								<span class="hallofame_name">
+									{$user.fullName|escape}
+									{if $user.mostActiveRecentPeriod}
+										<span class="hallofame_star" title="{translate key='plugins.generic.langsciAdditionalFeatures.hallOfFame.mostActiveRecentPeriod'}" role="img" aria-label="{translate key='plugins.generic.langsciAdditionalFeatures.hallOfFame.mostActiveRecentPeriod'}">
+											<span class="fa fa-star" aria-hidden="true"></span>
+										</span>
+									{/if}
+								</span>
 								<span class="hallofame_metrics">
 									<span class="hallofame_metric" title="{translate key='plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPublications'}">
 										<span class="fa fa-book" aria-hidden="true"></span>

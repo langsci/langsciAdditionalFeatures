@@ -186,6 +186,9 @@ msgstr "Veröffentlichte Bände"
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPercentile"
 msgstr "Perzentil"
 
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.mostActiveRecentPeriod"
+msgstr "Aktivste Korrekturleserin bzw. aktivster Korrekturleser im festgelegten Zeitraum"
+
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.startCounting"
 msgstr "Datum für den Start der Zählung (JJJJMMTT)"
 
