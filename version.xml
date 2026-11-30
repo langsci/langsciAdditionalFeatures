@@ -13,8 +13,8 @@
 <version>
 	<application>langsciAdditionalFeatures</application>
 	<type>plugins.generic</type>
-	<release>1.0.1.1</release>
-	<date>2026-11-29</date>
+	<release>1.0.1.2</release>
+	<date>2026-11-30</date>
 	<lazy-load>1</lazy-load>
 	<sitewide>0</sitewide>
 	<class>LangsciAdditionalFeaturesPlugin</class>
