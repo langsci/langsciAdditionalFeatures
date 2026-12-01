@@ -121,7 +121,8 @@ Suggested theme CSS for the labels:
 Adds a cache-backed Hall of Fame for consenting users assigned to the
 `Proofreader` user group in the current press. It preserves the achievement,
 publication-status, percentile, recency, and series behavior. Individual
-profile links are not added.
+profile links are not added. Each contributor's bar is scaled against the
+highest publication count across all medal groups.
 
 The snapshot is rebuilt by a queued `HallOfFameSnapshotJob` and a daily
 `HallOfFameScheduledTask`. The public `/halloffame` page reads only the cached

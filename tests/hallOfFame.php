@@ -14,6 +14,7 @@ require $root . '/plugins/generic/langsciAdditionalFeatures/classes/features/hal
 
 use APP\plugins\generic\langsciAdditionalFeatures\classes\features\hallOfFame\HallOfFameFeature;
 use APP\plugins\generic\langsciAdditionalFeatures\classes\features\hallOfFame\HallOfFameRepository;
+use Gettext\Loader\PoLoader;
 
 function check(bool $condition, string $message): void
 {
@@ -63,5 +64,90 @@ $filtered = $removeMethod->invoke($repository, [
     ['user_id' => 1, 'submission_id' => 11],
 ], [10 => '2024-01-01', 11 => '2023-12-31'], '20240101');
 check(count($filtered) === 1 && $filtered[0]['submission_id'] === 10, 'Start-date filtering must retain only eligible publication dates');
+
+$compileDir = sys_get_temp_dir() . '/langsci-hall-of-fame-' . bin2hex(random_bytes(8));
+if (!mkdir($compileDir)) {
+    throw new RuntimeException('Could not create Smarty compilation directory');
+}
+try {
+    $smarty = new Smarty();
+    $smarty->setCompileDir($compileDir);
+    $loader = new PoLoader();
+    $translations = $loader->loadFile($root . '/plugins/generic/langsciAdditionalFeatures/locale/en/locale.po');
+    $smarty->registerPlugin('function', 'translate', function ($params) use (&$translations) {
+        $translation = $translations->find(null, $params['key']);
+        return str_replace('{$months}', (string) ($params['months'] ?? ''), $translation ? $translation->getTranslation() : $params['key']);
+    });
+    $smarty->registerFilter('pre', fn ($source) => preg_replace('/\{include file="frontend\/components\/[^"]+"[^}]*\}/', '', $source));
+    $smarty->assign('snapshotPending', false);
+    $smarty->assign('hallOfFameExampleData', false);
+    $user = fn ($count) => [
+        'fullName' => 'Contributor',
+        'mostActiveRecentPeriod' => false,
+        'numberOfSubmissions' => $count,
+        'rankPercentile' => 50,
+        'submissions' => [],
+    ];
+    $smarty->assign('proofreader', [
+        'userGroupName' => 'Proofreader',
+        'maxAchievements' => 10,
+        'userData' => [
+            'gold' => ['user' => [$user(10)]],
+            'silver' => ['user' => [$user(5)]],
+            'bronze' => ['user' => [$user(1)]],
+        ],
+    ]);
+    $template = $root . '/plugins/generic/langsciAdditionalFeatures/templates/frontend/pages/hallOfFame.tpl';
+    $html = $smarty->fetch($template);
+    preg_match_all('/class="hallofame_bar" aria-hidden="true" style="width: ([0-9.]+)%"/', $html, $matches);
+    check($matches[1] === ['100', '50', '10'], 'Bars must use the same maximum across medal groups');
+    preg_match_all('/<summary>.*?class="hallofame_bar".*?<\/summary>/s', $html, $summaries);
+    check(count($summaries[0]) === 3, 'Bars must remain visible when contributor details are closed');
+    $document = new DOMDocument();
+    $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    check($xpath->query('//summary/span[@class="hallofame_contributor_info"][span[@class="hallofame_name"] and span[@class="hallofame_metrics"] and span[@class="hallofame_bar"]]')->length === 3, 'Bars must share a container with names and metrics, separate from the toggle');
+    foreach (['gold', 'silver', 'bronze'] as $medal) {
+        check($xpath->query('//ul[contains(concat(" ", normalize-space(@class), " "), " hallofame_list_' . $medal . ' ")]//span[@class="hallofame_bar"]')->length === 1, 'Each bar must belong to its medal group');
+    }
+
+    $starUser = $user(1);
+    $starUser['mostActiveRecentPeriod'] = true;
+    $smarty->assign('proofreader', [
+        'userGroupName' => 'Proofreader',
+        'maxAchievements' => 1,
+        'userData' => ['gold' => ['user' => [$starUser]]],
+    ]);
+    $smarty->assign('settingRecency', 12);
+    $html = $smarty->fetch($template);
+    $starLabel = 'Most active proofreader in the 12 months preceding the latest update';
+    check(str_contains($html, 'title="' . $starLabel . '"') && str_contains($html, 'aria-label="' . $starLabel . '"'), 'Star tooltip and accessible label must include the snapshot period');
+    $smarty->assign('settingRecency', 1);
+    check(str_contains($smarty->fetch($template), 'Most active proofreader in the month preceding the latest update'), 'A one-month period must use the singular label');
+    $translations = $loader->loadFile($root . '/plugins/generic/langsciAdditionalFeatures/locale/de/locale.po');
+    $smarty->assign('settingRecency', 12);
+    check(str_contains($smarty->fetch($template), 'in den 12 Monaten vor der letzten Aktualisierung'), 'The period must be localized in German');
+
+    $smarty->assign('proofreader', [
+        'userGroupName' => 'Proofreader',
+        'maxAchievements' => 3,
+        'userData' => ['gold' => ['user' => [$user(1)]]],
+    ]);
+    $html = $smarty->fetch($template);
+    preg_match('/class="hallofame_bar" aria-hidden="true" style="width: ([0-9.]+)%"/', $html, $fractionalBar);
+    check(isset($fractionalBar[1]) && abs((float) $fractionalBar[1] - 100 / 3) < 0.0001, 'Fractional bar widths must be proportional');
+    $smarty->assign('proofreader', [
+        'userGroupName' => 'Proofreader',
+        'maxAchievements' => 0,
+        'userData' => ['gold' => ['user' => [$user(0)]]],
+    ]);
+    $html = $smarty->fetch($template);
+    check(str_contains($html, 'class="hallofame_bar" aria-hidden="true" style="width: 0%"'), 'A zero maximum must render a zero-width bar');
+} finally {
+    foreach (glob($compileDir . '/*') as $file) {
+        unlink($file);
+    }
+    rmdir($compileDir);
+}
 
 echo "Hall of Fame isolated checks passed\n";

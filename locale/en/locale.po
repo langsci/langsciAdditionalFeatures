@@ -187,7 +187,10 @@ msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPercentile"
 msgstr "Percentile"
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.mostActiveRecentPeriod"
-msgstr "Most active proofreader in the configured recent period"
+msgstr "Most active proofreader of the last {$months} months"
+
+msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.mostActiveRecentPeriodOne"
+msgstr "Most active proofreader of the last month"
 
 msgid "plugins.generic.langsciAdditionalFeatures.hallOfFame.settings.startCounting"
 msgstr "Start counting date (YYYYMMDD)"

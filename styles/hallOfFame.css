@@ -6,7 +6,7 @@
 }
 
 .page_hallofame .hallofame_medal_gold {
-	border-color: #b38a24;
+	border-color: #b39a00;
 }
 
 .page_hallofame .hallofame_medal_silver {
@@ -29,7 +29,7 @@
 
 .page_hallofame .hallofame_contributor summary {
 	display: grid;
-	grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+	grid-template-columns: 1.25rem minmax(0, 1fr);
 	align-items: center;
 	gap: 0.65rem;
 	padding: 0.85rem 0.25rem;
@@ -56,6 +56,16 @@
 	transform: rotate(90deg);
 }
 
+.page_hallofame .hallofame_contributor_info {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0 0.4rem;
+}
+
 .page_hallofame .hallofame_name {
 	min-width: 0;
 	font-weight: 600;
@@ -64,7 +74,7 @@
 
 .page_hallofame .hallofame_star {
 	margin-left: 0.4rem;
-	color: #b38a24;
+	color: #b39a00;
 	white-space: nowrap;
 }
 
@@ -92,6 +102,29 @@
 	text-align: center;
 }
 
+.page_hallofame .hallofame_bar {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	z-index: -1;
+	background: #006798;
+	opacity: 0.2;
+	pointer-events: none;
+}
+
+.page_hallofame .hallofame_list_gold .hallofame_bar {
+	background: #b39a00;
+}
+
+.page_hallofame .hallofame_list_silver .hallofame_bar {
+	background: #87949a;
+}
+
+.page_hallofame .hallofame_list_bronze .hallofame_bar {
+	background: #a96d4d;
+}
+
 .page_hallofame .hallofame_publications {
 	margin: 0;
 	padding: 0 0 1rem 2.2rem;
@@ -99,10 +132,14 @@
 
 @media (max-width: 520px) {
 	.page_hallofame .hallofame_contributor summary {
-		grid-template-columns: 1rem minmax(0, 1fr) auto;
+		grid-template-columns: 1rem minmax(0, 1fr);
 		gap: 0.4rem;
 		padding-right: 0;
 		padding-left: 0;
+	}
+
+	.page_hallofame .hallofame_contributor_info {
+		gap: 0.4rem;
 	}
 
 	.page_hallofame .hallofame_metrics {
