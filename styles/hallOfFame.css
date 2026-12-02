@@ -72,10 +72,22 @@
 	overflow-wrap: anywhere;
 }
 
+.page_hallofame .hallofame_rank {
+	margin-right: 0.35rem;
+}
+
 .page_hallofame .hallofame_star {
 	margin-left: 0.4rem;
 	color: #b39a00;
 	white-space: nowrap;
+}
+
+.page_hallofame .hallofame_list_silver .hallofame_star {
+	color: #87949a;
+}
+
+.page_hallofame .hallofame_list_bronze .hallofame_star {
+	color: #a96d4d;
 }
 
 .page_hallofame .hallofame_metrics {
@@ -109,7 +121,7 @@
 	bottom: 0;
 	z-index: -1;
 	background: #006798;
-	opacity: 0.2;
+	opacity: 0.5;
 	pointer-events: none;
 }
 

@@ -101,6 +101,7 @@ class HallOfFameRepository
 
         $recentUsers = [];
         $maxRecentAchievements = 0;
+        $recentAchievements = [];
         $recency = $settings['langsci_hallOfFame_recentDate'] ?? '';
         if (ctype_digit((string) $recency)) {
             $date = new \DateTimeImmutable();
@@ -159,10 +160,15 @@ class HallOfFameRepository
 
             $entry['maxSeriesUser'] = in_array($userId, $maxSeriesResults['maxSeriesUsers'], true);
             $entry['recentMaxAchievementUser'] = in_array($userId, $recentUsers, true);
-            $entry['mostActiveRecentPeriod'] = in_array($userId, $recentUsers, true);
         }
 
         foreach (['gold', 'silver', 'bronze'] as $medal) {
+            $recentMaxUsers = $this->getMaxAchievementUsersForMedal($recentAchievements, $userData[$medal]['user']);
+            foreach ($userData[$medal]['user'] as $userId => &$entry) {
+                $entry['mostActiveRecentPeriod'] = in_array($userId, $recentMaxUsers, true);
+            }
+            unset($entry);
+
             if (!empty($userData[$medal]['user'])) {
                 $values = array_values($userData[$medal]['user']);
                 usort($values, function (array $a, array $b): int {
@@ -253,6 +259,16 @@ class HallOfFameRepository
         return $counts;
     }
 
+    private function getMaxAchievementUsersForMedal(array $achievements, array $users): array
+    {
+        $userIds = array_fill_keys(array_keys($users), true);
+        $medalAchievements = array_filter(
+            $achievements,
+            fn (array $achievement): bool => isset($userIds[$achievement['user_id']])
+        );
+        return $this->getMaxAchievementUsers($medalAchievements)['maxAchievementUsers'];
+    }
+
     private function getMaxAchievementUsers(array $achievements): array
     {
         $counts = $this->getNumberOfAchievements($achievements);
@@ -315,7 +331,7 @@ class HallOfFameRepository
         if ($numberOfUsers <= 1) {
             return 100;
         }
-        return (int) round((100 - $rankPercentile) * $numberOfUsers / ($numberOfUsers - 1));
+        return (int) floor((100 - $rankPercentile) * $numberOfUsers / ($numberOfUsers - 1));
     }
 
     private function getBibliography(int $submissionId, int $contextId): string

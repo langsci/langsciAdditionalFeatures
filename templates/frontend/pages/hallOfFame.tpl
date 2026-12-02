@@ -1,5 +1,5 @@
 {* Temporary example data: comment out this block to restore the snapshot. *}
-{if $hallOfFameExampleData|default:true}
+{* {if $hallOfFameExampleData|default:true}
 	{assign var=snapshotPending value=false}
 	{assign var=settingRecency value=12}
 	{assign var=proofreader value=[
@@ -11,7 +11,6 @@
 					'fullName' => 'Alex Example',
 					'mostActiveRecentPeriod' => true,
 					'numberOfSubmissions' => 4,
-					'rankPercentile' => 100,
 					'submissions' => [
 						['name' => 'Example book one'],
 						['name' => 'Example book two'],
@@ -23,7 +22,6 @@
 					'fullName' => 'Bailey Example',
 					'mostActiveRecentPeriod' => false,
 					'numberOfSubmissions' => 3,
-					'rankPercentile' => 75,
 					'submissions' => [
 						['name' => 'Example book one'],
 						['name' => 'Example book two'],
@@ -36,7 +34,6 @@
 					'fullName' => 'Casey Example',
 					'mostActiveRecentPeriod' => false,
 					'numberOfSubmissions' => 2,
-					'rankPercentile' => 50,
 					'submissions' => [
 						['name' => 'Example book one'],
 						['name' => 'Example book two']
@@ -48,7 +45,6 @@
 					'fullName' => 'Drew Example',
 					'mostActiveRecentPeriod' => false,
 					'numberOfSubmissions' => 1,
-					'rankPercentile' => 25,
 					'submissions' => [
 						['name' => 'Example book one']
 					]
@@ -56,7 +52,7 @@
 			]]
 		]
 	]}
-{/if}
+{/if} *}
 {* End temporary example data. *}
 
 {include file="frontend/components/header.tpl" pageTitle="plugins.generic.langsciAdditionalFeatures.hallOfFame.title"}
@@ -77,13 +73,14 @@
 			{if $medalData.user|@count}
 				<h3 class="hallofame_medal hallofame_medal_{$medalName|escape}">{$medalName|capitalize}</h3>
 				<ul class="hallofame_list hallofame_list_{$medalName|escape}">
-				{foreach from=$medalData.user item=$user}
+				{foreach from=$medalData.user item=$user name=proofreaders}
 					<li class="hallofame_contributor">
 						<details>
 							<summary>
 								<span class="hallofame_toggle fa fa-chevron-right" aria-hidden="true"></span>
 								<span class="hallofame_contributor_info">
 									<span class="hallofame_name">
+										<span class="hallofame_rank">{$smarty.foreach.proofreaders.iteration}.</span>
 										{$user.fullName|escape}
 										{if $user.mostActiveRecentPeriod}
 											{if $settingRecency == 1}
@@ -101,11 +98,6 @@
 											<span class="fa fa-book" aria-hidden="true"></span>
 											<span class="pkp_screen_reader">{translate key="plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPublications"}</span>
 											{$user.numberOfSubmissions}
-										</span>
-										<span class="hallofame_metric" title="{translate key='plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPercentile'}">
-											<span class="fa fa-percent" aria-hidden="true"></span>
-											<span class="pkp_screen_reader">{translate key="plugins.generic.langsciAdditionalFeatures.hallOfFame.metricPercentile"}</span>
-											{$user.rankPercentile}%
 										</span>
 									</span>
 									<span class="hallofame_bar" aria-hidden="true" style="width: {if $proofreader.maxAchievements > 0}{$user.numberOfSubmissions / $proofreader.maxAchievements * 100}{else}0{/if}%"></span>

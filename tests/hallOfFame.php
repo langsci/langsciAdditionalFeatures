@@ -57,6 +57,26 @@ check($maxAchievements['maxAchievements'] === 2, 'The highest achievement count 
 check($maxAchievements['maxAchievementUsers'] === [1, 3], 'All users tied for the highest achievement count must be returned');
 check($maxAchievementMethod->invoke($repository, []) === ['maxAchievements' => 0, 'maxAchievementUsers' => []], 'No recent achievements must produce no star recipients');
 
+$medalMaxAchievementMethod = new ReflectionMethod(HallOfFameRepository::class, 'getMaxAchievementUsersForMedal');
+$medalMaxAchievementMethod->setAccessible(true);
+$medalUsers = [
+    'gold' => [1 => []],
+    'silver' => [2 => [], 3 => []],
+    'bronze' => [4 => []],
+];
+$medalRecentAchievements = [
+    ['user_id' => 1, 'submission_id' => 10],
+    ['user_id' => 1, 'submission_id' => 11],
+    ['user_id' => 2, 'submission_id' => 12],
+    ['user_id' => 3, 'submission_id' => 13],
+    ['user_id' => 3, 'submission_id' => 14],
+    ['user_id' => 4, 'submission_id' => 15],
+];
+check($medalMaxAchievementMethod->invoke($repository, $medalRecentAchievements, $medalUsers['gold']) === [1], 'The most active gold contributor must receive a star');
+check($medalMaxAchievementMethod->invoke($repository, $medalRecentAchievements, $medalUsers['silver']) === [3], 'The most active silver contributor must receive a star');
+check($medalMaxAchievementMethod->invoke($repository, $medalRecentAchievements, $medalUsers['bronze']) === [4], 'The most active bronze contributor must receive a star');
+check($medalMaxAchievementMethod->invoke($repository, [], $medalUsers['bronze']) === [], 'A medal group with no recent achievements must have no star recipients');
+
 $removeMethod = new ReflectionMethod(HallOfFameRepository::class, 'removeSubmissionsBeforeDate');
 $removeMethod->setAccessible(true);
 $filtered = $removeMethod->invoke($repository, [
@@ -107,9 +127,26 @@ try {
     $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     check($xpath->query('//summary/span[@class="hallofame_contributor_info"][span[@class="hallofame_name"] and span[@class="hallofame_metrics"] and span[@class="hallofame_bar"]]')->length === 3, 'Bars must share a container with names and metrics, separate from the toggle');
+    check($xpath->query('//span[@class="hallofame_metric"]')->length === 3, 'Only the publication metric must be displayed for each contributor');
+    check($xpath->query('//span[@class="fa fa-book"]')->length === 3 && $xpath->query('//span[@class="fa fa-percent"]')->length === 0, 'Publication metrics must remain while percentile metrics are omitted');
     foreach (['gold', 'silver', 'bronze'] as $medal) {
         check($xpath->query('//ul[contains(concat(" ", normalize-space(@class), " "), " hallofame_list_' . $medal . ' ")]//span[@class="hallofame_bar"]')->length === 1, 'Each bar must belong to its medal group');
     }
+
+    $smarty->assign('proofreader', [
+        'userGroupName' => 'Proofreader',
+        'maxAchievements' => 10,
+        'userData' => [
+            'gold' => ['user' => [$user(10), $user(8)]],
+            'silver' => ['user' => []],
+            'bronze' => ['user' => []],
+        ],
+    ]);
+    $html = $smarty->fetch($template);
+    $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $ranks = $xpath->query('//ul[contains(concat(" ", normalize-space(@class), " "), " hallofame_list_gold ")]//span[@class="hallofame_rank"]');
+    check($ranks->length === 2 && trim($ranks->item(0)->textContent) === '1.' && trim($ranks->item(1)->textContent) === '2.', 'Contributor numbering must follow rank order within each medal tier');
 
     $starUser = $user(1);
     $starUser['mostActiveRecentPeriod'] = true;
