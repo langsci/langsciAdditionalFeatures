@@ -9,7 +9,7 @@
 			'gold' => ['user' => [
 				[
 					'fullName' => 'Alex Example',
-					'mostActiveRecentPeriod' => true,
+					'recentMaxAchievementUser' => true,
 					'numberOfSubmissions' => 4,
 					'submissions' => [
 						['name' => 'Example book one'],
@@ -20,7 +20,7 @@
 				],
 				[
 					'fullName' => 'Bailey Example',
-					'mostActiveRecentPeriod' => false,
+					'recentMaxAchievementUser' => false,
 					'numberOfSubmissions' => 3,
 					'submissions' => [
 						['name' => 'Example book one'],
@@ -32,7 +32,7 @@
 			'silver' => ['user' => [
 				[
 					'fullName' => 'Casey Example',
-					'mostActiveRecentPeriod' => false,
+					'recentMaxAchievementUser' => false,
 					'numberOfSubmissions' => 2,
 					'submissions' => [
 						['name' => 'Example book one'],
@@ -43,7 +43,7 @@
 			'bronze' => ['user' => [
 				[
 					'fullName' => 'Drew Example',
-					'mostActiveRecentPeriod' => false,
+					'recentMaxAchievementUser' => false,
 					'numberOfSubmissions' => 1,
 					'submissions' => [
 						['name' => 'Example book one']
@@ -69,27 +69,32 @@
 
 	<section class="hallofame_role" aria-labelledby="proofreader-heading">
 		<h2 id="proofreader-heading">{$proofreader.userGroupName|escape}</h2>
+		{assign var=hallOfFameRank value=0}
 		{foreach from=$proofreader.userData item=$medalData key=$medalName}
 			{if $medalData.user|@count}
-				<h3 class="hallofame_medal hallofame_medal_{$medalName|escape}">{$medalName|capitalize}</h3>
+				<h3 class="hallofame_medal hallofame_medal_{$medalName|escape}">
+					<img src="{$baseUrl|escape}/{$imageDirectory|escape}/{$medalName|escape}Medal.png" alt="" width="32" height="32">
+					{$medalName|capitalize}
+				</h3>
 				<ul class="hallofame_list hallofame_list_{$medalName|escape}">
 				{foreach from=$medalData.user item=$user name=proofreaders}
+					{assign var=hallOfFameRank value=$hallOfFameRank+1}
 					<li class="hallofame_contributor">
 						<details>
 							<summary>
 								<span class="hallofame_toggle fa fa-chevron-right" aria-hidden="true"></span>
 								<span class="hallofame_contributor_info">
 									<span class="hallofame_name">
-										<span class="hallofame_rank">{$smarty.foreach.proofreaders.iteration}.</span>
+										<span class="hallofame_rank">{$hallOfFameRank}.</span>
 										{$user.fullName|escape}
-										{if $user.mostActiveRecentPeriod}
+										{if $user.recentMaxAchievementUser}
 											{if $settingRecency == 1}
 												{capture assign=starLabel}{translate key="plugins.generic.langsciAdditionalFeatures.hallOfFame.mostActiveRecentPeriodOne"}{/capture}
 											{else}
 												{capture assign=starLabel}{translate key="plugins.generic.langsciAdditionalFeatures.hallOfFame.mostActiveRecentPeriod" months=$settingRecency}{/capture}
 											{/if}
 											<span class="hallofame_star" title="{$starLabel|escape}" role="img" aria-label="{$starLabel|escape}">
-												<span class="fa fa-star" aria-hidden="true"></span>
+												<img src="{$baseUrl}/{$imageDirectory}/recent.png" alt="">
 											</span>
 										{/if}
 									</span>

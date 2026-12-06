@@ -163,9 +163,8 @@ class HallOfFameRepository
         }
 
         foreach (['gold', 'silver', 'bronze'] as $medal) {
-            $recentMaxUsers = $this->getMaxAchievementUsersForMedal($recentAchievements, $userData[$medal]['user']);
             foreach ($userData[$medal]['user'] as $userId => &$entry) {
-                $entry['mostActiveRecentPeriod'] = in_array($userId, $recentMaxUsers, true);
+                $entry['mostActiveRecentPeriod'] = in_array($userId, $recentUsers, true);
             }
             unset($entry);
 
@@ -257,16 +256,6 @@ class HallOfFameRepository
             $counts[$achievement['user_id']] = ($counts[$achievement['user_id']] ?? 0) + 1;
         }
         return $counts;
-    }
-
-    private function getMaxAchievementUsersForMedal(array $achievements, array $users): array
-    {
-        $userIds = array_fill_keys(array_keys($users), true);
-        $medalAchievements = array_filter(
-            $achievements,
-            fn (array $achievement): bool => isset($userIds[$achievement['user_id']])
-        );
-        return $this->getMaxAchievementUsers($medalAchievements)['maxAchievementUsers'];
     }
 
     private function getMaxAchievementUsers(array $achievements): array

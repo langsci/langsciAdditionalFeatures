@@ -1,4 +1,7 @@
 .page_hallofame .hallofame_medal {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
 	margin: 1.75rem 0 0;
 	padding: 0.45rem 0;
 	border-bottom: 2px solid #d5dfe3;
@@ -6,7 +9,7 @@
 }
 
 .page_hallofame .hallofame_medal_gold {
-	border-color: #b39a00;
+	border-color: #e9c900;
 }
 
 .page_hallofame .hallofame_medal_silver {
@@ -77,17 +80,21 @@
 }
 
 .page_hallofame .hallofame_star {
+	position: relative;
+	display: inline-block;
+	width: 1.875rem;
+	height: 0;
 	margin-left: 0.4rem;
-	color: #b39a00;
-	white-space: nowrap;
+	vertical-align: middle;
 }
 
-.page_hallofame .hallofame_list_silver .hallofame_star {
-	color: #87949a;
-}
-
-.page_hallofame .hallofame_list_bronze .hallofame_star {
-	color: #a96d4d;
+.page_hallofame .hallofame_star img {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: auto;
+	transform: translateY(-50%);
 }
 
 .page_hallofame .hallofame_metrics {
@@ -126,7 +133,7 @@
 }
 
 .page_hallofame .hallofame_list_gold .hallofame_bar {
-	background: #b39a00;
+	background: #e9c900;
 }
 
 .page_hallofame .hallofame_list_silver .hallofame_bar {

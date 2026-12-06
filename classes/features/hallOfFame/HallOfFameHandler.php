@@ -51,7 +51,7 @@ class HallOfFameHandler extends Handler
         $templateMgr->assign('percentileRankGold', $percentiles[0] ?? '');
         $templateMgr->assign('percentileRankSilver', $percentiles[1] ?? '');
         $templateMgr->assign('baseUrl', $request->getBaseUrl());
-        $templateMgr->assign('imageDirectory', $this->plugin->getPluginPath() . '/templates/hallOfFame/img');
+        $templateMgr->assign('imageDirectory', $this->plugin->getPluginPath() . '/img');
         $templateMgr->display($this->plugin->getTemplateResource('frontend/pages/hallOfFame.tpl'));
     }
 }

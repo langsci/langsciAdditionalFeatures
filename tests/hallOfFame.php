@@ -57,13 +57,6 @@ check($maxAchievements['maxAchievements'] === 2, 'The highest achievement count 
 check($maxAchievements['maxAchievementUsers'] === [1, 3], 'All users tied for the highest achievement count must be returned');
 check($maxAchievementMethod->invoke($repository, []) === ['maxAchievements' => 0, 'maxAchievementUsers' => []], 'No recent achievements must produce no star recipients');
 
-$medalMaxAchievementMethod = new ReflectionMethod(HallOfFameRepository::class, 'getMaxAchievementUsersForMedal');
-$medalMaxAchievementMethod->setAccessible(true);
-$medalUsers = [
-    'gold' => [1 => []],
-    'silver' => [2 => [], 3 => []],
-    'bronze' => [4 => []],
-];
 $medalRecentAchievements = [
     ['user_id' => 1, 'submission_id' => 10],
     ['user_id' => 1, 'submission_id' => 11],
@@ -72,10 +65,9 @@ $medalRecentAchievements = [
     ['user_id' => 3, 'submission_id' => 14],
     ['user_id' => 4, 'submission_id' => 15],
 ];
-check($medalMaxAchievementMethod->invoke($repository, $medalRecentAchievements, $medalUsers['gold']) === [1], 'The most active gold contributor must receive a star');
-check($medalMaxAchievementMethod->invoke($repository, $medalRecentAchievements, $medalUsers['silver']) === [3], 'The most active silver contributor must receive a star');
-check($medalMaxAchievementMethod->invoke($repository, $medalRecentAchievements, $medalUsers['bronze']) === [4], 'The most active bronze contributor must receive a star');
-check($medalMaxAchievementMethod->invoke($repository, [], $medalUsers['bronze']) === [], 'A medal group with no recent achievements must have no star recipients');
+$recentWinners = $maxAchievementMethod->invoke($repository, $medalRecentAchievements)['maxAchievementUsers'];
+check($recentWinners === [1, 3], 'Recent activity winners must be determined across all medal groups');
+check(!in_array(4, $recentWinners, true), 'A bronze contributor below the overall maximum must not receive the recent activity state');
 
 $removeMethod = new ReflectionMethod(HallOfFameRepository::class, 'removeSubmissionsBeforeDate');
 $removeMethod->setAccessible(true);
@@ -101,9 +93,11 @@ try {
     $smarty->registerFilter('pre', fn ($source) => preg_replace('/\{include file="frontend\/components\/[^"]+"[^}]*\}/', '', $source));
     $smarty->assign('snapshotPending', false);
     $smarty->assign('hallOfFameExampleData', false);
+    $smarty->assign('baseUrl', '/omp');
+    $smarty->assign('imageDirectory', 'plugins/generic/langsciAdditionalFeatures/img');
     $user = fn ($count) => [
         'fullName' => 'Contributor',
-        'mostActiveRecentPeriod' => false,
+        'recentMaxAchievementUser' => false,
         'numberOfSubmissions' => $count,
         'rankPercentile' => 50,
         'submissions' => [],
@@ -131,6 +125,7 @@ try {
     check($xpath->query('//span[@class="fa fa-book"]')->length === 3 && $xpath->query('//span[@class="fa fa-percent"]')->length === 0, 'Publication metrics must remain while percentile metrics are omitted');
     foreach (['gold', 'silver', 'bronze'] as $medal) {
         check($xpath->query('//ul[contains(concat(" ", normalize-space(@class), " "), " hallofame_list_' . $medal . ' ")]//span[@class="hallofame_bar"]')->length === 1, 'Each bar must belong to its medal group');
+        check($xpath->query('//h3[contains(concat(" ", normalize-space(@class), " "), " hallofame_medal_' . $medal . ' ")]/img[@src="/omp/plugins/generic/langsciAdditionalFeatures/img/' . $medal . 'Medal.png" and @alt=""]')->length === 1, 'Each medal heading must show its decorative image');
     }
 
     $smarty->assign('proofreader', [
@@ -149,21 +144,27 @@ try {
     check($ranks->length === 2 && trim($ranks->item(0)->textContent) === '1.' && trim($ranks->item(1)->textContent) === '2.', 'Contributor numbering must follow rank order within each medal tier');
 
     $starUser = $user(1);
-    $starUser['mostActiveRecentPeriod'] = true;
+    $starUser['recentMaxAchievementUser'] = true;
+    $staleTierWinner = $user(1);
+    $staleTierWinner['mostActiveRecentPeriod'] = true;
     $smarty->assign('proofreader', [
         'userGroupName' => 'Proofreader',
         'maxAchievements' => 1,
-        'userData' => ['gold' => ['user' => [$starUser]]],
+        'userData' => [
+            'gold' => ['user' => [$starUser]],
+            'silver' => ['user' => [$staleTierWinner]],
+        ],
     ]);
     $smarty->assign('settingRecency', 12);
     $html = $smarty->fetch($template);
-    $starLabel = 'Most active proofreader in the 12 months preceding the latest update';
+    $starLabel = 'Most active proofreader of the last 12 months';
     check(str_contains($html, 'title="' . $starLabel . '"') && str_contains($html, 'aria-label="' . $starLabel . '"'), 'Star tooltip and accessible label must include the snapshot period');
+    check(substr_count($html, 'src="/omp/plugins/generic/langsciAdditionalFeatures/img/recent.png"') === 1, 'Only the overall most active proofreader must receive the recent activity image');
     $smarty->assign('settingRecency', 1);
-    check(str_contains($smarty->fetch($template), 'Most active proofreader in the month preceding the latest update'), 'A one-month period must use the singular label');
+    check(str_contains($smarty->fetch($template), 'Most active proofreader of the last month'), 'A one-month period must use the singular label');
     $translations = $loader->loadFile($root . '/plugins/generic/langsciAdditionalFeatures/locale/de/locale.po');
     $smarty->assign('settingRecency', 12);
-    check(str_contains($smarty->fetch($template), 'in den 12 Monaten vor der letzten Aktualisierung'), 'The period must be localized in German');
+    check(str_contains($smarty->fetch($template), 'in den letzten 12 Monaten'), 'The period must be localized in German');
 
     $smarty->assign('proofreader', [
         'userGroupName' => 'Proofreader',
