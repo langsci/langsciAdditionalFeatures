@@ -13,7 +13,7 @@ use PKP\scheduledTask\PKPScheduler;
 
 class HallOfFameFeature extends Feature
 {
-    public const CACHE_PREFIX = 'langsci-hall-of-fame';
+    public const CACHE_PREFIX = 'langsci-hall-of-fame-v2';
 
     public function getId(): string
     {

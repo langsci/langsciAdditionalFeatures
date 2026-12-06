@@ -23,7 +23,7 @@ function check(bool $condition, string $message): void
     }
 }
 
-check(HallOfFameFeature::getCacheKey(42) === 'langsci-hall-of-fame:42', 'Cache key must include the press ID');
+check(HallOfFameFeature::getCacheKey(42) === 'langsci-hall-of-fame-v2:42', 'Cache key must include the press ID and snapshot version');
 
 $repository = new HallOfFameRepository();
 
@@ -37,6 +37,12 @@ $ranks = $rankMethod->invoke($repository, [
 ]);
 check(abs($ranks[2] - 33.33333333333333) < 0.0001, 'Legacy mean rank for the first achievement-count group must be preserved');
 check(abs($ranks[1] - 83.33333333333333) < 0.0001, 'Legacy mean rank for tied achievement-count groups must be preserved');
+
+$formatBibliographyMethod = new ReflectionMethod(HallOfFameRepository::class, 'formatBibliography');
+$formatBibliographyMethod->setAccessible(true);
+$bibliography = $formatBibliographyMethod->invoke($repository, 'A <script>alert(1)</script>, B. ', '2026', '<img src=x onerror=alert(1)>', 'Series <em>name</em>', '1');
+check(!str_contains($bibliography, '<script>') && !str_contains($bibliography, '<img'), 'Bibliography metadata must be escaped before template output');
+check(str_contains($bibliography, '<i> &lt;img src=x onerror=alert(1)&gt;</i>'), 'Bibliography title escaping must preserve intentional title italics');
 
 $displayPercentileMethod = new ReflectionMethod(HallOfFameRepository::class, 'getDisplayPercentile');
 $displayPercentileMethod->setAccessible(true);

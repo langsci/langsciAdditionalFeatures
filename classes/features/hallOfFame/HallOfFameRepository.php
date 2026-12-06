@@ -325,39 +325,29 @@ class HallOfFameRepository
 
     private function getBibliography(int $submissionId, int $contextId): string
     {
-        $publicationId = DB::table('publications')
-            ->where('submission_id', $submissionId)
-            ->orderByDesc('version')
-            ->value('publication_id');
-        if (!$publicationId) {
-            return 'error';
-        }
-
         $submission = Repo::submission()->get($submissionId);
         if (!$submission) {
             return 'error';
         }
-        $publication = Repo::publication()->get($publicationId);
+        $publication = $submission->getCurrentPublication();
         if (!$publication) {
             return 'error';
         }
+        $publicationId = $publication->getId();
 
-        $publicationDate = DB::table('publications')
-            ->where('submission_id', $submissionId)
-            ->orderByDesc('version')
-            ->value('date_published');
+        $publicationDate = $publication->getData('datePublished');
         $publicationDateString = $publicationDate ? substr((string) $publicationDate, 0, 4) : '????';
 
         $seriesTitle = 'Series unknown';
         $seriesPosition = 'tba';
-        $seriesId = method_exists($submission, 'getSeriesId') ? $submission->getSeriesId() : $submission->getData('sectionId');
+        $seriesId = $publication->getData('seriesId');
         if ($seriesId) {
             $series = Repo::section()->get($seriesId);
             if ($series) {
                 $seriesTitle = method_exists($series, 'getLocalizedFullTitle') ? $series->getLocalizedFullTitle() : (string) $series->getLocalizedTitle();
             }
         }
-        $position = $submission->getData('seriesPosition');
+        $position = $publication->getData('seriesPosition');
         if ($position) {
             $seriesPosition = $position;
         }
@@ -410,7 +400,22 @@ class HallOfFameRepository
             $title = 'Title unknown';
         }
 
-        return $authorString . $publicationDateString . '.<i> ' . $title . '</i> (' . $seriesTitle . ' ' . $seriesPosition . '). Berlin: Language Science Press.';
+        return $this->formatBibliography($authorString, $publicationDateString, $title, $seriesTitle, $seriesPosition);
+    }
+
+    private function formatBibliography(
+        string $authorString,
+        string $publicationDate,
+        string $title,
+        string $seriesTitle,
+        string $seriesPosition
+    ): string {
+        $escape = fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        return $escape($authorString . $publicationDate . '.')
+            . '<i> ' . $escape($title) . '</i> ('
+            . $escape($seriesTitle . ' ' . $seriesPosition)
+            . '). Berlin: Language Science Press.';
     }
 
     private function getUserGroupIdByName(string $name, int $contextId): ?int
